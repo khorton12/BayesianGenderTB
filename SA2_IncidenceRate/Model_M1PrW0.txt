@@ -1,0 +1,40 @@
+model{
+
+# Incidence
+
+inc ~ dlnorm(-6.0523721,42.25977497)
+		
+# Time to treatment initiation
+	
+symptocare ~ dlnorm(-2.914242,3.788399)	
+caretotreat ~ dlnorm(-1.872126,0.937561)
+timetoti <- symptocare + caretotreat
+			
+# Self-cure 
+
+sc ~ dlnorm(-1.6417072,6.973734)
+
+# Mortality
+		
+mu ~ dlnorm(-1.1908142,4.352139601)		
+
+# Calculate prevalence, case notification rate and M:F ratios
+		
+prev.m <- inc/((1/timetoti)+sc+mu)
+prev.f <- inc/((1/timetoti)+sc+mu)
+		
+not.m <- (1/timetoti)*prev.m
+not.f <- (1/timetoti)*prev.f
+
+prev.mf <- prev.m/prev.f
+not.mf <- not.m/not.f
+pn.mf <- prev.mf/not.mf
+	
+# Calculate model priors
+
+prevcasemodelprior.m ~ dbin(prev.m,prevpop.m)
+notcasemodelprior.m ~ dbin(not.m,notpop.m)
+prevcasemodelprior.f ~ dbin(prev.f,prevpop.f)
+notcasemodelprior.f ~ dbin(not.f,notpop.f)
+
+} 
